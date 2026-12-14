@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>بازی نشانه‌ها</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;900&display=swap">
+<style>
+/* bright single look for 8-year-olds; the boy stays on screen on every page */
+:root{color-scheme:light;--bg:#bfe8ff;--card:#fff;--line:#ffcf5c;--fg:#23305c;--mute:#4d5b8a;--red:#d6336c;--ok:#37d67a;--font:'Vazirmatn',Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{background:linear-gradient(#bfe8ff,#fff3c4 60%,#d9f7c4) fixed;background-color:var(--bg);color:var(--fg);font:400 17px/1.9 var(--font);direction:rtl;text-align:right}
+main{max-width:620px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border:3px solid var(--line);box-shadow:0 5px 0 #0000001a;border-radius:22px;padding:18px}
+h1{margin:0;font-size:34px;font-weight:900;line-height:1.5}
+h2{margin:0 0 4px;font-size:24px;font-weight:900;color:var(--red);overflow-wrap:anywhere}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+input{width:100%;margin-block:10px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-size:20px}
+.main-btn{width:100%;border:0;border-radius:16px;padding:12px;background:var(--red);color:#fff;font-weight:900;font-size:19px}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.dots i{height:12px;border-radius:8px;background:#fff}
+.dots i.done{background:var(--ok)}.dots i.now{background:var(--red)}
+.count{color:var(--mute);font-size:14px}
+#question{font-size:23px;font-weight:900;line-height:1.8}
+#words{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.word{background:#fff1a8;border:3px solid #f0b400;box-shadow:0 4px 0 #f0b400;border-radius:16px;padding:8px 16px;font-size:22px;font-weight:600}
+.word:nth-child(4n+2){background:#ffd6e7;border-color:#f06595;box-shadow:0 4px 0 #f06595}
+.word:nth-child(4n+3){background:#d3f9d8;border-color:#40c057;box-shadow:0 4px 0 #40c057}
+.word:nth-child(4n){background:#d0ebff;border-color:#339af0;box-shadow:0 4px 0 #339af0}
+#words .word.right{background:var(--ok);border-color:var(--ok);color:#04200f}
+#words .word.wrong{border-color:#e03131;animation:shake .4s}
+.word:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+#buddy{position:fixed;left:env(safe-area-inset-left,0px);bottom:env(safe-area-inset-bottom,0px);z-index:5;direction:ltr;display:flex;align-items:flex-start;gap:12px;pointer-events:none;animation:float 3s ease-in-out infinite}
+#boy{width:104px;flex:none;height:auto;filter:drop-shadow(0 8px 8px #0004)}
+#msg{position:relative;direction:rtl;margin-top:22px;max-width:min(260px,calc(100vw - 140px));background:#fff;border:3px solid #339af0;border-radius:20px;padding:8px 14px;font-size:17px;font-weight:900;text-align:center;box-shadow:0 5px 12px #0002}
+#msg::before{content:"";position:absolute;left:-11px;top:18px;width:16px;height:16px;background:#fff;border-left:3px solid #339af0;border-bottom:3px solid #339af0;transform:rotate(45deg)}
+#msg:empty{display:none}
+.big #boy{width:170px}
+.big #msg{margin-top:56px;max-width:min(260px,calc(100vw - 200px))}
+.big #msg::before{top:30px}
+@keyframes float{50%{transform:translateY(-12px)}}
+main{padding-bottom:210px!important}
+.big~#end{margin-bottom:60px}
+#sign{scroll-margin-bottom:150px}
+#boy .happy,#boy .sad{display:none}
+#boy[data-mood=happy] .happy,#boy[data-mood=sad] .sad{display:inline}
+#boy[data-mood=happy] .normal,#boy[data-mood=sad] .normal{display:none}
+#boy[data-mood=happy]{animation:jump .6s 2}
+@keyframes jump{50%{transform:translateY(-10px)}}
+#sign{text-align:center}
+body{min-height:100%}
+.letter{display:block;font-size:90px;font-weight:900;color:var(--red);line-height:1.5}
+#sign button{margin-top:14px}
+ul{list-style:none;padding:0;margin:12px 0}
+li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+li b{color:var(--red)}
+@media (prefers-reduced-motion:reduce){#buddy,#boy[data-mood]{animation:none}}
+</style>
+
+<main>
+  <form id="start" class="card">
+    <h1>بازی نشانه‌ها 📚</h1>
+    <p>اسم قشنگت چیه؟</p>
+    <input id="name" autocomplete="off" maxlength="30" placeholder="اسمت را اینجا بنویس" aria-label="اسم">
+    <p id="need" class="count" hidden>اول اسمت را بنویس 🌱</p>
+    <button class="main-btn">شروع بازی</button>
+  </form>
+
+  <section id="guide" class="card" hidden>
+    <h2 id="hello"></h2>
+    <p>به سوال هر جمله که از درس ۶ آمده جواب بده.<br>
+    جواب را پیدا کن و آن کلمه را در دفترت بنویس.<br>
+    وقتی روی کلمه زدی به تو یک نشانه دیگر نشان می‌دهد. با آن نشانه هر کلمه که دوست داری کنار آن کلمه قبل در دفترت بنویس. حالا هر دو کلمه را باهم در یک جمله بیاور.</p>
+  </section>
+
+  <div id="buddy" class="big">
+    <svg id="boy" data-mood="normal" viewBox="0 0 200 220" role="img" aria-label="پسر خوشحال">
+      <path d="M38 220c0-46 24-68 62-68s62 22 62 68z" fill="#339af0"/>
+      <path d="M78 156l22 24 22-24z" fill="#fff"/>
+      <rect x="86" y="136" width="28" height="26" rx="10" fill="#f2b98f"/>
+      <circle cx="40" cy="92" r="13" fill="#f7c59f"/><circle cx="160" cy="92" r="13" fill="#f7c59f"/>
+      <ellipse cx="100" cy="88" rx="60" ry="62" fill="#ffd3ad"/>
+      <path d="M40 82C32 34 68 14 104 18c40-4 66 24 56 66-8-18-18-28-30-34-18 18-52 24-76 14-6 4-11 10-14 18z" fill="#4a2c1d"/>
+      <path d="M92 22c4-16 22-20 34-12-12 0-18 6-18 14z" fill="#4a2c1d"/>
+      <circle cx="62" cy="112" r="10" fill="#ff8fa3" opacity=".55"/><circle cx="138" cy="112" r="10" fill="#ff8fa3" opacity=".55"/>
+      <g class="normal" fill="#2b1a12"><ellipse cx="77" cy="94" rx="7" ry="10"/><ellipse cx="123" cy="94" rx="7" ry="10"/><circle cx="80" cy="90" r="3" fill="#fff"/><circle cx="126" cy="90" r="3" fill="#fff"/>
+        <path d="M82 121q18 16 36 0" fill="none" stroke="#8a3b2a" stroke-width="5" stroke-linecap="round"/></g>
+      <g class="happy"><g fill="none" stroke="#2b1a12" stroke-width="6" stroke-linecap="round"><path d="M67 98q10-14 20 0"/><path d="M113 98q10-14 20 0"/></g>
+        <path d="M74 115h52c-4 36-48 36-52 0z" fill="#8a2f2a"/><path d="M87 135q13-10 26 0-13 10-26 0z" fill="#ff7b8a"/>
+        <g fill="#ffc300"><path d="M22 30l5 11 12 2-9 8 3 12-11-6-11 6 3-12-9-8 12-2z"/><path d="M178 22l5 11 12 2-9 8 3 12-11-6-11 6 3-12-9-8 12-2z"/></g></g>
+      <g class="sad"><g fill="#2b1a12"><circle cx="77" cy="98" r="7"/><circle cx="123" cy="98" r="7"/></g>
+        <g fill="none" stroke="#4a2c1d" stroke-width="5" stroke-linecap="round"><path d="M65 84l22-8"/><path d="M135 84l-22-8"/></g>
+        <path d="M82 130q18-17 36 0" fill="none" stroke="#8a3b2a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M69 108q-10 15 0 18t0-18z" fill="#4dabf7"/></g>
+    </svg>
+    <p id="msg" role="status">سلام رفیق! به بازی درس ۶ فارسی خوش اومدی.</p>
+  </div>
+
+  <div id="play" hidden>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <p class="count" id="count"></p>
+    <section class="card">
+      <p id="question"></p>
+      <div id="words"></div>
+    </section>
+    <section id="sign" class="card" hidden></section>
+  </div>
+
+  <section id="end" class="card" hidden></section>
+</main>
+
+<script>
+const Q=[
+ {q:'نوشا از پیش چه کسی رفت؟',w:['نوشا','پرواز کنان','از','پیش','طوطی','رفت.'],a:'طوطی',s:'ط'},
+ {q:'بعد از «یکسال» چه کلمه‌ای نوشته شده؟',w:['آن','پرنده','هنوز','یکسال','نگذشته بود','که','از','آموختن','خسته','شد.'],a:'نگذشته بود',s:'ذ'},
+ {q:'او چه چیزی را کامل یاد نگرفت؟',w:['او','خوب','حرف','زدن','را','کامل','یاد','نگرفت.'],a:'حرف',s:'ح'},
+ {q:'چه چیزی از فردوسی برای ما به یادگار مانده است؟',w:['شعر','فردوسی','از','گذشته‌های','خیلی','دور','برای','ما','به','یادگار','مانده','است.'],a:'شعر',s:'ع'},
+ {q:'سمت راست کلمه «داشت» چه کلمه‌ای نوشته شده؟',w:['نوشا','تصمیم','داشت','به','پیش','پدر','و','مادرش','برگردد.'],a:'تصمیم',s:'ص'},
+ {q:'سمت چپ کلمه «سال» چه کلمه‌ای نوشته شده؟',w:['چند','سال','طول','کشید','تا','کوشا','چیزهای','جدیدی','یاد','گرفت.'],a:'طول',s:'ط'},
+ {q:'آیا فقط بعضی اوقات دو پرنده باهم پرواز می‌کردند؟',w:['دو','پرنده','کوچک','همیشه','باهم','پرواز','می‌کردند.'],a:'همیشه',s:'هـ'},
+ {q:'آن دو چطور لانه خود را ترک کردند؟',w:['آن','دو','پرواز کنان','خوشحال','لانه‌شان','را','ترک','کردند.'],a:'خوشحال',s:'ح'}
+];
+const GOOD=['باریکلا به دانشمند کوچولو🧑🏻‍🏫','آفرین پسر زرنگ کلاس✅','چه گل پسر خوبی 🌱','آفرین🌈','مرحبا بهت♥️','ذوق کردم جواب درست رو دیدم😍','به به عالی هستی 😎👍🏻','واقعا که خوب بودی🌻'];
+const BAD=['فدا سرت بازم فکر کن 🥺','اشکال نداره هنوزم فرصت داری✅😎'];
+const $=id=>document.getElementById(id);
+let i=0,misses=0,player='';
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+
+function mood(m,text){$('boy').dataset.mood=m;$('msg').textContent=text}
+function show(){
+  const it=Q[i];misses=0;
+  $('dots').replaceChildren(...Q.map((_,k)=>el('i','',k<i?'done':k===i?'now':'')));
+  $('count').textContent='سؤال '+(i+1).toLocaleString('fa-IR')+' از '+Q.length.toLocaleString('fa-IR');
+  $('question').textContent=it.q;
+  mood('normal','');$('sign').hidden=true;
+  $('words').replaceChildren(...it.w.map(w=>{const b=el('button',w,'word');b.type='button';b.onclick=()=>pick(b,w);return b}));
+}
+function pick(b,w){
+  const it=Q[i];
+  if(w.replace('.','')!==it.a){
+    b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');
+    mood('sad',BAD[misses++%BAD.length]);return;
+  }
+  [...$('words').children].forEach(x=>{x.disabled=true;x.classList.remove('wrong')});
+  b.classList.add('right');
+  mood('happy',GOOD[i%GOOD.length]);
+  const next=el('button',i<Q.length-1?'سؤال بعدی':'پایان بازی','main-btn');next.type='button';
+  next.onclick=()=>{i++;if(i<Q.length){show();$('play').scrollIntoView({behavior:'smooth'})}else finish()};
+  const s=$('sign');
+  s.replaceChildren(el('p','نشانه:'),el('span',it.s,'letter'),
+    el('p','در دفترت بنویس «'+it.a+'». حالا یک کلمه با نشانه «'+it.s+'» کنارش بنویس و هر دو را در یک جمله بیاور ✏️'),next);
+  s.hidden=false;
+  setTimeout(()=>s.scrollIntoView({behavior:'smooth',block:'end'}),350);
+}
+function finish(){
+  $('play').hidden=true;
+  const ul=el('ul');
+  Q.forEach(it=>{const li=el('li');li.append(el('span',it.a),el('b',it.s));ul.append(li)});
+  const again=el('button','دوباره بازی کن','main-btn');again.type='button';
+  again.onclick=()=>{i=0;$('end').hidden=true;$('play').hidden=false;$('buddy').className='';show()};
+  $('end').replaceChildren(el('h2','هورااا '+player+'! همه را پیدا کردی 🎉'),el('p','دفترت را با این فهرست نگاه کن:'),ul,again);
+  $('end').hidden=false;$('buddy').className='big';mood('happy','آفرین! بازی تمام شد 🌟');$('end').scrollIntoView({behavior:'smooth'});
+}
+$('start').addEventListener('submit',e=>{
+  e.preventDefault();
+  player=$('name').value.trim();
+  if(!player){$('need').hidden=false;$('name').focus();return}
+  $('buddy').className='';
+  $('hello').textContent='سلام '+player+' !';
+  $('start').hidden=true;$('guide').hidden=false;$('play').hidden=false;
+  show();
+});
+</script>
